@@ -58,7 +58,6 @@ def render_board(board: Board, player_pos: tuple, visited_tiles: set = None,
 
 
 def render_board_simple(board: Board, player_pos: tuple, step_tiles: set = None) -> str:
-    """Simple ASCII rendering without ANSI (for file output)."""
     lines = []
     for r in range(board.rows):
         row_str = ""
@@ -90,7 +89,6 @@ def print_header():
 
 
 def print_solution_steps(board: Board, result: SearchResult):
-    """Print all steps of the solution."""
     visited_so_far = set()
     player = board.start
 
@@ -111,7 +109,6 @@ def print_solution_steps(board: Board, result: SearchResult):
 
 
 def cli_playback(board: Board, result: SearchResult):
-    """Interactive CLI playback using arrow keys (via curses) or simple input."""
     steps = result.all_states
     n_steps = len(steps)
     current = 0  
@@ -207,6 +204,12 @@ def _simple_playback(board, result, steps, n_steps):
 
 
 def save_solution(board: Board, result: SearchResult, out_path: str):
+    save_dir = "save"
+    os.makedirs(save_dir, exist_ok=True)
+    
+    if not out_path.startswith(save_dir):
+        out_path = os.path.join(save_dir, out_path)
+    
     lines = []
     lines.append("ICE SLIDING PUZZLE - SOLUTION")
     lines.append("=" * 40)
@@ -238,6 +241,12 @@ def run_cli():
     print_header()
 
     filepath = ask(">> Enter input file path: ")
+    
+    if not os.path.exists(filepath):
+        test_path = os.path.join("test", filepath)
+        if os.path.exists(test_path):
+            filepath = test_path
+    
     board, err = parse_input(filepath)
     if err:
         print(colored(f"  Error: {err}", RED))
