@@ -121,7 +121,6 @@ class Board:
             return False, 
         if self.goal == (-1, -1):
             return False, 
-        # Check checkpoints are consecutive from 0
         if self.checkpoints:
             expected = list(range(len(self.checkpoints)))
             if sorted(self.checkpoints.keys()) != expected:
