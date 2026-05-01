@@ -7,13 +7,14 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from puzzle import Board, parse_input, WALL, LAVA, GOAL, PLAYER, PATH
 from algorithms import solve, HEURISTICS, SearchResult
+
 FPS = 60
-PANEL_W = 340
+PANEL_W = 360
 CELL = 56
 
-# Color palette
+
 C_BG        = (10, 15, 30)
-C_PANEL     = (18, 25, 45)
+C_PANEL     = (22, 32, 55)
 C_ACCENT    = (80, 200, 255)
 C_ACCENT2   = (40, 120, 200)
 C_WALL      = (55, 60, 75)
@@ -25,7 +26,7 @@ C_VISITED   = (30, 80, 140)
 C_CHECKPOINT= (240, 190, 40)
 C_GRID      = (30, 40, 65)
 C_TEXT      = (200, 220, 255)
-C_SUBTEXT   = (100, 130, 180)
+C_SUBTEXT   = (120, 150, 190)
 C_SUCCESS   = (60, 220, 100)
 C_ERROR     = (220, 60, 60)
 C_BTN       = (35, 60, 110)
@@ -33,8 +34,10 @@ C_BTN_HOV   = (55, 90, 160)
 C_BTN_ACT   = (80, 200, 255)
 C_SHADOW    = (5, 10, 20)
 
-ALGORITHMS = ['A*', 'UCS', 'GBFS', 'BFS', 'IDA*']
+ALGORITHMS = ['A*', 'UCS', 'GBFS', 'BFS', 'IDA*', 'DFS', 'IDDFS']
 HEURISTIC_LABELS = {'H1': 'H1 Manhattan', 'H2': 'H2 Chebyshev', 'H3': 'H3 Combined'}
+
+
 def draw_rounded_rect(surf, color, rect, radius=8, border=0, border_color=None):
     pygame.draw.rect(surf, color, rect, border_radius=radius)
     if border and border_color:
@@ -101,6 +104,7 @@ class Button:
                 return True
         return False
 
+
 class IcePuzzleGUI:
     def __init__(self):
         pygame.init()
@@ -111,9 +115,9 @@ class IcePuzzleGUI:
         self.filepath = ""
         self.algo = 'A*'
         self.heuristic = 'H1'
-        self.playback_step = -1   
+        self.playback_step = -1
         self.auto_play = False
-        self.auto_speed = 1.0     
+        self.auto_speed = 1.0
         self.last_auto = 0
         self.solving = False
         self.status_msg = "Load a puzzle to begin."
@@ -126,59 +130,80 @@ class IcePuzzleGUI:
     def init_fonts(self):
         pygame.font.init()
         try:
-            self.font_lg = pygame.font.SysFont('Consolas', 22, bold=True)
+            self.font_lg = pygame.font.SysFont('Consolas', 24, bold=True)
             self.font_md = pygame.font.SysFont('Consolas', 16)
             self.font_sm = pygame.font.SysFont('Consolas', 13)
             self.font_cell = pygame.font.SysFont('Consolas', 20, bold=True)
         except Exception:
-            self.font_lg = pygame.font.SysFont(None, 26)
+            self.font_lg = pygame.font.SysFont(None, 28)
             self.font_md = pygame.font.SysFont(None, 20)
             self.font_sm = pygame.font.SysFont(None, 16)
             self.font_cell = pygame.font.SysFont(None, 22)
 
     def init_window(self, board_rows=10, board_cols=10):
-        self.board_area_w = max(board_cols * CELL, 400)
-        self.board_area_h = max(board_rows * CELL, 400)
-        self.W = self.board_area_w + PANEL_W
-        self.H = max(self.board_area_h + 80, 620)
+        min_board_w = max(board_cols * CELL, 400)
+        min_board_h = max(board_rows * CELL, 400)
+        self.W = min_board_w + PANEL_W
+        self.H = max(min_board_h + 80, 640)
         self.screen = pygame.display.set_mode((self.W, self.H), pygame.RESIZABLE)
+        self.board_area_w = max(self.W - PANEL_W, 300)
+        self.board_area_h = self.H
+
+    def on_resize(self, w, h):
+        self.W = w
+        self.H = h
+        self.board_area_w = max(self.W - PANEL_W, 300)
+        self.board_area_h = self.H
+        self.init_ui()
 
     def init_ui(self):
-        px = self.board_area_w + 16
-        y = 60
+        px = self.board_area_w
+        y = 65
 
+        # --- Algorithm buttons (2 rows: 4 + 3) ---
         self.algo_btns = []
-        bw = (PANEL_W - 40) // len(ALGORITHMS)
+        per_row = 4
+        bw = (PANEL_W - 40) // per_row
         for i, a in enumerate(ALGORITHMS):
-            b = Button((px + 10 + i * bw, y, bw - 4, 28), a, self.font_sm, active=(a == self.algo))
+            row = i // per_row
+            col = i % per_row
+            bx = px + 20 + col * bw
+            by = y + row * 34
+            b = Button((bx, by, bw - 6, 28), a, self.font_sm, active=(a == self.algo))
             self.algo_btns.append(b)
-        y += 46
+        y = self.algo_btns[-1].rect.bottom + 28
 
+        # --- Heuristic buttons ---
         self.heur_btns = []
         keys = list(HEURISTIC_LABELS.keys())
         hw = (PANEL_W - 40) // len(keys)
         for i, h in enumerate(keys):
-            b = Button((px + 10 + i * hw, y, hw - 4, 28), h, self.font_sm, active=(h == self.heuristic))
+            bx = px + 20 + i * hw
+            b = Button((bx, y, hw - 6, 28), h, self.font_sm, active=(h == self.heuristic))
             self.heur_btns.append(b)
-        y += 46
+        y = self.heur_btns[-1].rect.bottom + 28
 
-        self.btn_load  = Button((px + 10, y, 130, 32), "Load File", self.font_sm)
-        self.btn_solve = Button((px + 150, y, 130, 32), "Solve", self.font_sm)
+        # --- Load & Solve ---
+        self.btn_load  = Button((px + 20, y, 140, 34), "Load File", self.font_md)
+        self.btn_solve = Button((px + 180, y, 140, 34), "Solve", self.font_md)
+        y += 52
+
+        # --- Playback controls ---
+        self.btn_prev  = Button((px + 20,  y, 60, 30), "<<", self.font_sm)
+        self.btn_play  = Button((px + 88,  y, 84, 30), "> Play", self.font_sm)
+        self.btn_next  = Button((px + 180, y, 60, 30), ">>", self.font_sm)
+        self.btn_first = Button((px + 248, y, 60, 30), "|<", self.font_sm)
         y += 50
 
-        self.btn_prev  = Button((px + 10,  y, 60, 30), "◀◀", self.font_sm)
-        self.btn_play  = Button((px + 78,  y, 80, 30), "▶ Play", self.font_sm)
-        self.btn_next  = Button((px + 166, y, 60, 30), "▶▶", self.font_sm)
-        self.btn_first = Button((px + 234, y, 60, 30), "|◀", self.font_sm)
-        y += 42
-
-        self.speed_slider_rect = pygame.Rect(px + 10, y + 18, PANEL_W - 50, 8)
+        # --- Speed slider ---
+        self.speed_slider_rect = pygame.Rect(px + 20, y + 18, PANEL_W - 56, 8)
         self.speed_values = [2.0, 1.0, 0.5, 0.2, 0.05]
         self.speed_idx = 1
-        y += 50
+        y += 54
 
-        self.btn_save = Button((px + 10, y, 130, 30), "Save Solution", self.font_sm)
-        y += 45
+        # --- Save Solution ---
+        self.btn_save = Button((px + 20, y, 140, 32), "Save Solution", self.font_md)
+        y += 48
 
         self.panel_y_end = y
 
@@ -270,12 +295,14 @@ class IcePuzzleGUI:
         bw = self.board.cols * CELL
         bh = self.board.rows * CELL
         ox = (self.board_area_w - bw) // 2
-        oy = (self.H - bh) // 2
+        available_h = self.H - 40
+        oy = 40 + (available_h - bh) // 2
         return (ox, oy)
 
     def draw_board(self):
         if not self.board:
-            draw_text(self.screen, "No puzzle loaded", (self.board_area_w // 2, self.H // 2),
+            draw_text(self.screen, "No puzzle loaded",
+                      (self.board_area_w // 2, 40 + (self.H - 40) // 2),
                       self.font_lg, C_SUBTEXT, align='center')
             return
 
@@ -331,30 +358,34 @@ class IcePuzzleGUI:
 
     def draw_panel(self):
         px = self.board_area_w
+        # Panel background
         draw_rounded_rect(self.screen, C_PANEL, pygame.Rect(px, 0, PANEL_W, self.H), 0)
         pygame.draw.line(self.screen, C_ACCENT2, (px, 0), (px, self.H))
 
-        draw_text(self.screen, "ICE PUZZLE SOLVER", (px + PANEL_W // 2, 18), self.font_lg, C_ACCENT, align='center')
+        # Title
+        draw_text(self.screen, "ICE PUZZLE SOLVER", (px + PANEL_W // 2, 20),
+                  self.font_lg, C_ACCENT, align='center')
 
-        y_label = 50
-        draw_text(self.screen, "Algorithm:", (px + 14, y_label), self.font_sm, C_SUBTEXT)
-        y_label += 76
-        draw_text(self.screen, "Heuristic:", (px + 14, y_label), self.font_sm, C_SUBTEXT)
-
-        # Draw 
+        # Section labels (positioned just above their respective buttons)
+        draw_text(self.screen, "Algorithm", (px + 20, self.algo_btns[0].rect.y - 18),
+                  self.font_sm, C_SUBTEXT)
         for b in self.algo_btns:
             b.draw(self.screen)
+
+        draw_text(self.screen, "Heuristic", (px + 20, self.heur_btns[0].rect.y - 18),
+                  self.font_sm, C_SUBTEXT)
         for b in self.heur_btns:
             b.draw(self.screen)
 
+        # Action buttons
         self.btn_load.draw(self.screen)
         self.btn_solve.draw(self.screen)
 
-        # Playback 
+        # Playback info
         if self.result and self.result.found:
             n = len(self.result.all_states)
             step_label = "Initial" if self.playback_step < 0 else f"Step {self.playback_step+1}/{n}"
-            px2 = px + 14
+            px2 = px + 20
             by = self.btn_prev.rect.y - 20
             draw_text(self.screen, f"Playback: {step_label}", (px2, by), self.font_sm, C_SUBTEXT)
             move_seq = ''.join(self.result.moves)
@@ -368,7 +399,7 @@ class IcePuzzleGUI:
         # Speed slider
         sp_y = self.speed_slider_rect.y
         draw_text(self.screen, f"Speed: {['0.5x','1x','2x','5x','20x'][self.speed_idx]}",
-                  (px + 14, sp_y - 16), self.font_sm, C_SUBTEXT)
+                  (px + 20, sp_y - 16), self.font_sm, C_SUBTEXT)
         pygame.draw.rect(self.screen, C_BTN, self.speed_slider_rect, border_radius=4)
         sw = self.speed_slider_rect.width
         knob_x = self.speed_slider_rect.x + int(self.speed_idx / (len(self.speed_values) - 1) * sw)
@@ -376,11 +407,12 @@ class IcePuzzleGUI:
 
         self.btn_save.draw(self.screen)
 
-        # Stats
+        # Results stats
         sy = self.panel_y_end + 10
         if self.result:
-            draw_text(self.screen, "─── Results ───", (px + PANEL_W // 2, sy), self.font_sm, C_SUBTEXT, align='center')
-            sy += 20
+            draw_text(self.screen, "─── Results ───", (px + PANEL_W // 2, sy),
+                      self.font_sm, C_SUBTEXT, align='center')
+            sy += 22
             infos = [
                 ("Algorithm", self.algo),
                 ("Cost", f"{self.result.cost:.0f}"),
@@ -389,18 +421,18 @@ class IcePuzzleGUI:
                 ("Moves", f"{len(self.result.moves)}"),
             ]
             for label, val in infos:
-                draw_text(self.screen, label, (px + 14, sy), self.font_sm, C_SUBTEXT)
-                draw_text(self.screen, val, (px + PANEL_W - 16, sy), self.font_sm, C_TEXT, align='right')
-                sy += 18
+                draw_text(self.screen, label, (px + 20, sy), self.font_sm, C_SUBTEXT)
+                draw_text(self.screen, val, (px + PANEL_W - 20, sy), self.font_sm, C_TEXT, align='right')
+                sy += 20
 
-        # Status bar 
-        status_rect = pygame.Rect(px, self.H - 36, PANEL_W, 36)
+        # Status bar at bottom of panel
+        status_rect = pygame.Rect(px, self.H - 40, PANEL_W, 40)
         pygame.draw.rect(self.screen, C_SHADOW, status_rect)
         msg = self.status_msg
-        max_w = PANEL_W - 20
+        max_w = PANEL_W - 40
         while self.font_sm.size(msg)[0] > max_w and len(msg) > 10:
             msg = msg[:len(msg)-4] + "..."
-        draw_text(self.screen, msg, (px + 10, self.H - 26), self.font_sm, self.status_color, shadow=False)
+        draw_text(self.screen, msg, (px + 20, self.H - 26), self.font_sm, self.status_color, shadow=False)
 
     def handle_events(self):
         mx, my = pygame.mouse.get_pos()
@@ -409,9 +441,9 @@ class IcePuzzleGUI:
                 return False
 
             if event.type == pygame.VIDEORESIZE:
-                pass  
+                self.on_resize(event.w, event.h)
 
-            # Algorithm 
+            # Algorithm selection
             for i, b in enumerate(self.algo_btns):
                 if b.handle(event):
                     self.algo = ALGORITHMS[i]
@@ -421,7 +453,7 @@ class IcePuzzleGUI:
                     for hb in self.heur_btns:
                         hb.enabled = needs_h
 
-            # Heuristic 
+            # Heuristic selection
             for i, b in enumerate(self.heur_btns):
                 if b.handle(event):
                     self.heuristic = list(HEURISTICS.keys())[i]
@@ -445,11 +477,11 @@ class IcePuzzleGUI:
             if self.btn_play.handle(event):
                 if self.result and self.result.found:
                     self.auto_play = not self.auto_play
-                    self.btn_play.label = "⏸ Pause" if self.auto_play else "▶ Play"
+                    self.btn_play.label = "|| Pause" if self.auto_play else "> Play"
             if self.btn_save.handle(event):
                 self.save_solution()
 
-            # Speed slider 
+            # Speed slider
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 sr = self.speed_slider_rect
                 if sr.collidepoint(event.pos):
@@ -457,7 +489,7 @@ class IcePuzzleGUI:
                     self.speed_idx = round(frac * (len(self.speed_values) - 1))
                     self.speed_idx = max(0, min(self.speed_idx, len(self.speed_values) - 1))
 
-            # Keyboard shortcut
+            # Keyboard shortcuts
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RIGHT:
                     if self.result and self.result.found:
@@ -467,7 +499,7 @@ class IcePuzzleGUI:
                 elif event.key == pygame.K_SPACE:
                     if self.result and self.result.found:
                         self.auto_play = not self.auto_play
-                        self.btn_play.label = "⏸ Pause" if self.auto_play else "▶ Play"
+                        self.btn_play.label = "|| Pause" if self.auto_play else "> Play"
                 elif event.key == pygame.K_HOME:
                     self.playback_step = -1
                 elif event.key == pygame.K_END:
@@ -518,11 +550,12 @@ class IcePuzzleGUI:
                 self.playback_step += 1
             else:
                 self.auto_play = False
-                self.btn_play.label = "▶ Play"
+                self.btn_play.label = "> Play"
 
     def draw(self):
         self.screen.fill(C_BG)
 
+        # Top bar over board area
         pygame.draw.rect(self.screen, C_SHADOW, (0, 0, self.board_area_w, 40))
         fname = os.path.basename(self.filepath) if self.filepath else "No file loaded"
         draw_text(self.screen, f" {fname}", (10, 10), self.font_md, C_SUBTEXT)
