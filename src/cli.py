@@ -255,8 +255,8 @@ def run_cli():
     print(colored(f"  Board loaded: {board.rows}×{board.cols}", GREEN))
     print()
 
-    algo = ask(">> Algorithm? (UCS / GBFS / A* / BFS / IDA*): ",
-               ['UCS', 'GBFS', 'A*', 'BFS', 'IDA*'])
+    algo = ask(">> Algorithm? (UCS / GBFS / A* / BFS / IDA* / DFS / IDDFS): ",
+               ['UCS', 'GBFS', 'A*', 'BFS', 'IDA*', 'DFS', 'IDDFS'])
 
     heuristic = 'H1'
     if algo in ('GBFS', 'A*', 'IDA*'):
