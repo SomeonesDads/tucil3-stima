@@ -203,7 +203,7 @@ def _simple_playback(board, result, steps, n_steps):
             break
 
 
-def save_solution(board: Board, result: SearchResult, out_path: str):
+def save_solution(board: Board, result: SearchResult, out_path: str, algo: str = "", heuristic: str = ""):
     save_dir = "save"
     os.makedirs(save_dir, exist_ok=True)
     
@@ -213,7 +213,10 @@ def save_solution(board: Board, result: SearchResult, out_path: str):
     lines = []
     lines.append("ICE SLIDING PUZZLE - SOLUTION")
     lines.append("=" * 40)
-    lines.append(f"Algorithm used: (see terminal output)")
+    algo_str = algo if algo else "Unknown"
+    if algo in ('GBFS', 'A*', 'IDA*') and heuristic:
+        algo_str += f" with heuristic {heuristic}"
+    lines.append(f"Algorithm used: {algo_str}")
     lines.append(f"Moves: {''.join(result.moves)}")
     lines.append(f"Total cost: {result.cost}")
     lines.append(f"Iterations: {result.iterations}")
@@ -294,7 +297,7 @@ def run_cli():
         out = input(colored(">> Output path [solution.txt]: ", CYAN)).strip()
         if not out:
             out = "solution.txt"
-        save_solution(board, result, out)
+        save_solution(board, result, out, algo, heuristic)
 
 
 if __name__ == '__main__':

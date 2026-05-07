@@ -539,7 +539,7 @@ class IcePuzzleGUI:
             fp = "solution.txt"
 
         from cli import save_solution as cli_save
-        cli_save(self.board, self.result, fp)
+        cli_save(self.board, self.result, fp, self.algo, self.heuristic)
         self.set_status(f"Saved: {fp}", C_SUCCESS)
 
     def tick_autoplay(self):
