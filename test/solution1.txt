@@ -1,0 +1,88 @@
+ICE SLIDING PUZZLE - SOLUTION
+========================================
+Algorithm used: A* with heuristic H1
+Moves: RULUDRUR
+Total cost: 87
+Iterations: 13
+Time: 0.09 ms
+
+Initial:
+XXXXXXX
+X0****X
+X**X**X
+X****OX
+X1***LX
+XZ**X*X
+XXXXXXX
+
+Step 1: R
+XXXXXXX
+X0****X
+X**X**X
+X****OX
+X1***LX
+XZ*ZX*X
+XXXXXXX
+
+Step 2: U
+XXXXXXX
+X0****X
+X**X**X
+X**Z*OX
+X1***LX
+XZ**X*X
+XXXXXXX
+
+Step 3: L
+XXXXXXX
+X0****X
+X**X**X
+XZ***OX
+X1***LX
+XZ**X*X
+XXXXXXX
+
+Step 4: U
+XXXXXXX
+XZ****X
+X**X**X
+X****OX
+X1***LX
+XZ**X*X
+XXXXXXX
+
+Step 5: D
+XXXXXXX
+X0****X
+X**X**X
+X****OX
+X1***LX
+XZ**X*X
+XXXXXXX
+
+Step 6: R
+XXXXXXX
+X0****X
+X**X**X
+X****OX
+X1***LX
+XZ*ZX*X
+XXXXXXX
+
+Step 7: U
+XXXXXXX
+X0****X
+X**X**X
+X**Z*OX
+X1***LX
+XZ**X*X
+XXXXXXX
+
+Step 8: R
+XXXXXXX
+X0****X
+X**X**X
+X****ZX
+X1***LX
+XZ**X*X
+XXXXXXX

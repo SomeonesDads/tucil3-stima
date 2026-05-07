@@ -1,0 +1,28 @@
+ICE SLIDING PUZZLE - SOLUTION
+========================================
+Algorithm used: BFS
+Moves: DR
+Total cost: 28
+Iterations: 4
+Time: 0.04 ms
+
+Initial:
+XXXXX
+XZ**X
+X***X
+X**OX
+XXXXX
+
+Step 1: D
+XXXXX
+XZ**X
+X***X
+XZ*OX
+XXXXX
+
+Step 2: R
+XXXXX
+XZ**X
+X***X
+X**ZX
+XXXXX

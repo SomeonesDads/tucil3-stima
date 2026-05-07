@@ -1,0 +1,70 @@
+ICE SLIDING PUZZLE - SOLUTION
+========================================
+Algorithm used: DFS
+Moves: RDLURD
+Total cost: 46
+Iterations: 9
+Time: 0.10 ms
+
+Initial:
+XXXXXXX
+XZ**X*X
+XX**L*X
+X**0*XX
+X*X***X
+X1**O*X
+XXXXXXX
+
+Step 1: R
+XXXXXXX
+XZ*ZX*X
+XX**L*X
+X**0*XX
+X*X***X
+X1**O*X
+XXXXXXX
+
+Step 2: D
+XXXXXXX
+XZ**X*X
+XX**L*X
+X**0*XX
+X*X***X
+X1*ZO*X
+XXXXXXX
+
+Step 3: L
+XXXXXXX
+XZ**X*X
+XX**L*X
+X**0*XX
+X*X***X
+XZ**O*X
+XXXXXXX
+
+Step 4: U
+XXXXXXX
+XZ**X*X
+XX**L*X
+XZ*0*XX
+X*X***X
+X1**O*X
+XXXXXXX
+
+Step 5: R
+XXXXXXX
+XZ**X*X
+XX**L*X
+X**0ZXX
+X*X***X
+X1**O*X
+XXXXXXX
+
+Step 6: D
+XXXXXXX
+XZ**X*X
+XX**L*X
+X**0*XX
+X*X***X
+X1**Z*X
+XXXXXXX
