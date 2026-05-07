@@ -186,14 +186,14 @@ class IcePuzzleGUI:
         # --- Load & Solve ---
         self.btn_load  = Button((px + 20, y, 140, 34), "Load File", self.font_md)
         self.btn_solve = Button((px + 180, y, 140, 34), "Solve", self.font_md)
-        y += 52
+        y += 72
 
         # --- Playback controls ---
         self.btn_prev  = Button((px + 20,  y, 60, 30), "<<", self.font_sm)
         self.btn_play  = Button((px + 88,  y, 84, 30), "> Play", self.font_sm)
         self.btn_next  = Button((px + 180, y, 60, 30), ">>", self.font_sm)
         self.btn_first = Button((px + 248, y, 60, 30), "|<", self.font_sm)
-        y += 50
+        y += 54
 
         # --- Speed slider ---
         self.speed_slider_rect = pygame.Rect(px + 20, y + 18, PANEL_W - 56, 8)
@@ -386,10 +386,14 @@ class IcePuzzleGUI:
             n = len(self.result.all_states)
             step_label = "Initial" if self.playback_step < 0 else f"Step {self.playback_step+1}/{n}"
             px2 = px + 20
-            by = self.btn_prev.rect.y - 20
+            by = self.btn_prev.rect.y - 32
             draw_text(self.screen, f"Playback: {step_label}", (px2, by), self.font_sm, C_SUBTEXT)
             move_seq = ''.join(self.result.moves)
-            draw_text(self.screen, f"Moves: {move_seq}", (px2, by + 16), self.font_sm, C_TEXT)
+            # Clip long move sequences
+            max_move_w = PANEL_W - 40
+            while self.font_sm.size(move_seq)[0] > max_move_w and len(move_seq) > 5:
+                move_seq = move_seq[:len(move_seq)-4] + "..."
+            draw_text(self.screen, f"Moves: {move_seq}", (px2, by + 14), self.font_sm, C_TEXT)
 
         self.btn_prev.draw(self.screen)
         self.btn_play.draw(self.screen)
