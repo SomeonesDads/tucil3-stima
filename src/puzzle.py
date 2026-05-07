@@ -99,8 +99,6 @@ class Board:
                 elif next_required != -1 and digit > next_required:
                     return None  
 
-            if cell == GOAL:
-                break
         if (r, c) == (state.row, state.col):
             return None
 
