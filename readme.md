@@ -13,8 +13,10 @@ Program ini mengimplementasikan algoritma Pathfinding berikut untuk mencari solu
 - **UCS** (Uniform Cost Search)
 - **GBFS** (Greedy Best-First Search)
 - **A\*** (A-Star)
-- **BFS** *(bonus)* — minimum jumlah langkah
-- **IDA\*** *(bonus)* — iterative deepening A*
+- **BFS** *(bonus)*
+- **IDA\*** *(bonus)*
+- **DFS** *(bonus)*
+- **IDDFS** *(bonus)*
 
 Heuristik yang tersedia:
 - **H1** — Manhattan Distance
