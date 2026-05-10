@@ -7,9 +7,9 @@ Sebuah program untuk memecahkan Ice Sliding Puzzle menggunakan algoritma pathfin
 
 ## Deskripsi Program
 
-Ice Sliding Puzzle adalah permainan logika di mana pemain (Z) harus menggerakkan karakter menuju titik tujuan (O) di atas permukaan es yang licin. Karakter tidak berhenti bergerak sampai menabrak dinding (X) atau batas papan.
+Ice Sliding Puzzle adalah permainan logika di mana pemain harus menggerakkan karakter dari titik awal menuju titik keluar di atas permukaan es yang licin. Pin (dalam visualisasi warna biru) hanya dapat bergerak secara horizontal atau vertikal, namun karena permukaan licin, karakter tidak akan berhenti bergerak sampai menabrak dinding atau rintangan (dalam visualisasi warna putih).
 
-Program ini mengimplementasikan:
+Program ini mengimplementasikan algoritma Pathfinding berikut untuk mencari solusi:
 - **UCS** (Uniform Cost Search)
 - **GBFS** (Greedy Best-First Search)
 - **A\*** (A-Star)
@@ -71,6 +71,7 @@ python cli.py
    - `Space` — play/pause otomatis
    - `Home` — kembali ke awal
    - `End` — langsung ke akhir
+   - Tombol **Jump to Step** — lompat langsung ke iterasi / langkah spesifik (X)
 6. Klik **Save Solution** untuk menyimpan solusi ke file `.txt`
 
 ### CLI
@@ -95,12 +96,16 @@ N M
 Keterangan simbol:
 | Simbol | Keterangan |
 |--------|-----------|
-| `Z`    | Posisi aktor/pemain |
-| `O`    | Titik tujuan |
-| `X`    | Dinding/rintangan |
-| `L`    | Lava (game over jika dilewati) |
-| `*`    | Tile biasa |
-| `0-9`  | Checkpoint (harus dilalui berurutan) |
+| `Z`    | Posisi aktor/pemain (awal mula pergerakan) |
+| `O`    | Titik tujuan (harus berhenti tepat di titik ini setelah semua checkpoint dilalui) |
+| `X`    | Dinding/rintangan (Aktor akan berhenti tepat sebelum batu. Tile ini tidak dilewati) |
+| `L`    | Lava (Melewati lava akan langsung game over meskipun tidak berhenti di atasnya) |
+| `*`    | Tile biasa (path yang bisa dilewati) |
+| `0-9`  | Checkpoint (harus dilalui secara berurutan, misal 0 dulu, baru 1, dst. Melanggar urutan = game over. Setelah dilewati, tile ini akan berlaku seperti tile `*` biasa) |
+
+**Aturan Tambahan:**
+- Apabila aktor bergerak menuju tepi papan yang tidak dibatasi dinding (`X`) maka akan jatuh (out-of-bounds) dan *game over*.
+- Cost movement dihitung berdasarkan total cost setiap tile yang dilalui selama pergerakan, *kecuali* tile posisi awal meluncur. Tile tempat aktor berhenti tetap dihitung cost-nya. Cost dari tile `X` dan `L` yang ada pada input diabaikan karena tile tersebut tidak pernah sah dilewati.
 
 ### Contoh:
 ```
@@ -138,7 +143,6 @@ Tucil3_NIM1_NIM2/
 │   ├── test2.txt    — Puzzle 5x5 sederhana
 │   └── test3.txt    — Puzzle 9x9 dengan checkpoint
 ├── doc/             — Laporan PDF
-├── bin/             — (kosong untuk Python)
 └── README.md
 ```
 
@@ -149,4 +153,4 @@ Tucil3_NIM1_NIM2/
 | Nama | NIM |
 |------|-----|
 | Natanael I. Manurung  | 13524021  |
-| Kurt Mikhael Purba    | 13524     |
+| Kurt Mikhael Purba    | 13524065  |
