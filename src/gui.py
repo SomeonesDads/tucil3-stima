@@ -120,6 +120,7 @@ class IcePuzzleGUI:
         self.auto_speed = 1.0
         self.last_auto = 0
         self.solving = False
+        self.dragging_slider = False
         self.status_msg = "Load a puzzle to begin."
         self.status_color = C_SUBTEXT
 
@@ -485,13 +486,19 @@ class IcePuzzleGUI:
             if self.btn_save.handle(event):
                 self.save_solution()
 
-            # Speed slider
+            # Speed slider – click or drag
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 sr = self.speed_slider_rect
-                if sr.collidepoint(event.pos):
-                    frac = (event.pos[0] - sr.x) / sr.width
-                    self.speed_idx = round(frac * (len(self.speed_values) - 1))
-                    self.speed_idx = max(0, min(self.speed_idx, len(self.speed_values) - 1))
+                hit = sr.inflate(0, 20)          # generous vertical hit area
+                if hit.collidepoint(event.pos):
+                    self.dragging_slider = True
+                    self._update_slider_from_x(event.pos[0])
+
+            if event.type == pygame.MOUSEMOTION and self.dragging_slider:
+                self._update_slider_from_x(event.pos[0])
+
+            if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                self.dragging_slider = False
 
             # Keyboard shortcuts
             if event.type == pygame.KEYDOWN:
@@ -517,6 +524,13 @@ class IcePuzzleGUI:
                 b.hovered = b.rect.collidepoint(mx, my)
 
         return True
+
+    def _update_slider_from_x(self, mx):
+        sr = self.speed_slider_rect
+        frac = (mx - sr.x) / sr.width
+        frac = max(0.0, min(1.0, frac))
+        self.speed_idx = round(frac * (len(self.speed_values) - 1))
+        self.speed_idx = max(0, min(self.speed_idx, len(self.speed_values) - 1))
 
     def save_solution(self):
         if not self.result or not self.result.found:
