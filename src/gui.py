@@ -562,11 +562,11 @@ class IcePuzzleGUI:
             root = tk.Tk()
             root.withdraw()
             max_step = len(self.result.all_states) - 1
-            step = simpledialog.askinteger("Jump to Step", f"Enter step number (0-{max_step}):",
-                                           minvalue=0, maxvalue=max_step)
+            step = simpledialog.askinteger("Jump to Step", f"Enter step number (1-{max_step+1}):",
+                                           minvalue=1, maxvalue=max_step+1)
             root.destroy()
             if step is not None:
-                self.playback_step = step
+                self.playback_step = step - 1
                 self.auto_play = False
                 self.btn_play.label = "> Play"
         except Exception as e:
