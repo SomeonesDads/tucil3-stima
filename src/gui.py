@@ -202,8 +202,9 @@ class IcePuzzleGUI:
         self.speed_idx = 1
         y += 54
 
-        # --- Save Solution ---
+        # --- Actions ---
         self.btn_save = Button((px + 20, y, 140, 32), "Save Solution", self.font_md)
+        self.btn_jump = Button((px + 180, y, 140, 32), "Jump to Step", self.font_md)
         y += 48
 
         self.panel_y_end = y
@@ -411,6 +412,7 @@ class IcePuzzleGUI:
         pygame.draw.circle(self.screen, C_ACCENT, (knob_x, self.speed_slider_rect.centery), 8)
 
         self.btn_save.draw(self.screen)
+        self.btn_jump.draw(self.screen)
 
         # Results stats
         sy = self.panel_y_end + 10
@@ -418,13 +420,29 @@ class IcePuzzleGUI:
             draw_text(self.screen, "─── Results ───", (px + PANEL_W // 2, sy),
                       self.font_sm, C_SUBTEXT, align='center')
             sy += 22
-            infos = [
-                ("Algorithm", self.algo),
-                ("Cost", f"{self.result.cost:.0f}"),
-                ("Iterations", f"{self.result.iterations}"),
-                ("Time", f"{self.result.time_ms:.2f} ms"),
-                ("Moves", f"{len(self.result.moves)}"),
-            ]
+
+            if not self.result.found:
+                # Kutambah banner not found
+                banner_rect = pygame.Rect(px + 16, sy, PANEL_W - 32, 52)
+                draw_rounded_rect(self.screen, (45, 15, 15), banner_rect, radius=8,
+                                  border=2, border_color=C_ERROR)
+                draw_text(self.screen, "✕  NO SOLUTION FOUND",
+                          banner_rect.center, self.font_lg, C_ERROR, align='center', shadow=False)
+                sy = banner_rect.bottom + 14
+                infos = [
+                    ("Algorithm", self.algo),
+                    ("Iterations", f"{self.result.iterations}"),
+                    ("Time", f"{self.result.time_ms:.2f} ms"),
+                ]
+            else:
+                infos = [
+                    ("Algorithm", self.algo),
+                    ("Cost", f"{self.result.cost:.0f}"),
+                    ("Iterations", f"{self.result.iterations}"),
+                    ("Time", f"{self.result.time_ms:.2f} ms"),
+                    ("Moves", f"{len(self.result.moves)}"),
+                ]
+
             for label, val in infos:
                 draw_text(self.screen, label, (px + 20, sy), self.font_sm, C_SUBTEXT)
                 draw_text(self.screen, val, (px + PANEL_W - 20, sy), self.font_sm, C_TEXT, align='right')
@@ -485,6 +503,8 @@ class IcePuzzleGUI:
                     self.btn_play.label = "|| Pause" if self.auto_play else "> Play"
             if self.btn_save.handle(event):
                 self.save_solution()
+            if self.btn_jump.handle(event):
+                self.jump_to_step()
 
             # Speed slider – click or drag
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -519,7 +539,7 @@ class IcePuzzleGUI:
 
             for b in self.algo_btns + self.heur_btns + [
                 self.btn_load, self.btn_solve, self.btn_prev,
-                self.btn_play, self.btn_next, self.btn_first, self.btn_save
+                self.btn_play, self.btn_next, self.btn_first, self.btn_save, self.btn_jump
             ]:
                 b.hovered = b.rect.collidepoint(mx, my)
 
@@ -531,6 +551,26 @@ class IcePuzzleGUI:
         frac = max(0.0, min(1.0, frac))
         self.speed_idx = round(frac * (len(self.speed_values) - 1))
         self.speed_idx = max(0, min(self.speed_idx, len(self.speed_values) - 1))
+
+    def jump_to_step(self):
+        if not self.result or not self.result.found:
+            self.set_status("No solution to jump into.", C_ERROR)
+            return
+        try:
+            import tkinter as tk
+            from tkinter import simpledialog
+            root = tk.Tk()
+            root.withdraw()
+            max_step = len(self.result.all_states) - 1
+            step = simpledialog.askinteger("Jump to Step", f"Enter step number (0-{max_step}):",
+                                           minvalue=0, maxvalue=max_step)
+            root.destroy()
+            if step is not None:
+                self.playback_step = step
+                self.auto_play = False
+                self.btn_play.label = "> Play"
+        except Exception as e:
+            self.set_status("Cannot open dialog.", C_ERROR)
 
     def save_solution(self):
         if not self.result or not self.result.found:
