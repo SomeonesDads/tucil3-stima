@@ -42,16 +42,16 @@ pip install pygame
 
 ### GUI (Antarmuka Grafis) — Default
 ```bash
-python main.py
+python src/main.py
 ```
 atau jalankan langsung file puzzle:
 ```bash
-python main.py test/test1.txt
+python src/main.py test/test1.txt
 ```
 
 ### CLI (Terminal)
 ```bash
-python main.py --cli
+python src/main.py --cli
 ```
 atau langsung:
 ```bash
